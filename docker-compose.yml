@@ -1,0 +1,30 @@
+version: "3.8"
+
+services:
+
+  db-usuarios:
+    image: mysql:8.0
+    restart: always
+    environment:
+      MYSQL_DATABASE: usuarios_db
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      - ./services/autenticacion/db:/docker-entrypoint-initdb.d
+    ports:
+      - "3307:3306"
+    networks:
+      - kova-network
+
+  servicio-autenticacion:
+    build: ./services/autenticacion
+    restart: always
+    depends_on:
+      - db-usuarios
+    ports:
+      - "5000:5000"
+    networks:
+      - kova-network
+
+networks:
+  kova-network:
+    driver: bridge
